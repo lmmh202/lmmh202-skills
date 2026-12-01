@@ -36,7 +36,7 @@ git clone <repo-url> ~/repositories/lmmh202-skills
 ~/repositories/lmmh202-skills/link.sh
 ```
 
-`link.sh` symlinks each skill into `~/.agents/skills`, so edits in this repo take effect immediately.
+`link.sh` symlinks each skill into `~/.agents/skills` and links that into `~/.claude/skills` for Claude Code, so edits in this repo take effect immediately. Run it again after adding a skill.
 Third-party skills stay managed by `npx skills` (see `~/.agents/.skill-lock.json`) and are not tracked here.
 
 ## Commit messages
