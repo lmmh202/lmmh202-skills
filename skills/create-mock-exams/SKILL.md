@@ -1,6 +1,6 @@
 ---
 name: create-mock-exams
-description: Create an expected exam paper (예상문제, 예상 시험지) from lecture materials, the exam types the user reports, and optionally a past exam (족보) whose format must be matched. Questions are always in English; all solutions come after the last question and explain each question and its answer in Korean. Use when the user asks for 예상문제, 예상 시험지, mock exams, or practice exams for a course.
+description: Create an expected exam paper (예상문제, 예상 시험지) from lecture materials, the exam types the user reports, and optionally a past exam (족보) whose format must be matched. Questions are always in English; all solutions come after the last question and explain each question and its answer in Korean. The deliverable is a PDF with answer space after each question. Use when the user asks for 예상문제, 예상 시험지, mock exams, or practice exams for a course.
 ---
 
 # Create Mock Exams
@@ -74,15 +74,20 @@ Keep the past exam's question types and difficulty, and change the specific valu
 
 - Check every numerical answer by running the calculation (for example, with Python). Do not copy numbers from the slides without checking them. If a slide or paper rounds a number or contains an error, give the exact value and explain the difference.
 - Make sure each question can be answered from its given data, and has a single answer.
-- Draw diagrams and flowcharts as ASCII in fenced code blocks so they read correctly as plain text.
+- Draw diagrams and flowcharts as ASCII in fenced code blocks so they read correctly as plain text; in the PDF, set them in a monospaced font.
 
 ## Output
 
-- Save the paper as a Markdown file in the course folder of the user's notes repository, for example `<course>/midterm-expected-questions.md`. Follow the naming of files already in that folder.
-- Math in the file may use LaTeX only if the course's existing files do. Otherwise write formulas in plain text with Unicode, such as `S = G·e^(−2G)`.
-- **PDF or DOCX:** when the user asks for a PDF or a Word file, always leave answer space after every question so the user can solve it on the page. This space is blank or ruled; it never contains hints or answers.
-  - Size each space from the written solution, not from the question type. Count the lines the solution needs for that question or sub-part (its calculation steps, diagram rows, and answer), and leave about that many ruled lines plus one or two. Do not round up to half or full pages; most short answers need only two to four lines. Give each sub-part, such as (a) or (b), its own space.
-  - Keep a question and its answer space on the same page. Start a new page before a question that does not fit.
-  - Start the Solutions section on a new page so the user does not see the answers while solving.
-  - Keep the Markdown file without answer space; add the space only in the PDF or DOCX.
+The deliverable is always a single PDF. Do not make a DOCX, and do not leave a Markdown file behind.
+
+1. **Draft in Markdown first.** Write the whole paper (questions and solutions) as a Markdown draft in the session's scratchpad directory, not in the course folder. Finish and check all content here: run every calculation, and fix questions and solutions in the draft before any PDF work. Write formulas in plain text with Unicode, such as `S = G·e^(−2G)`, not LaTeX.
+2. **Build the PDF from the draft.** Save it in the course folder, for example `<course>/midterm-expected-questions.pdf`, and follow the naming of files already in that folder. Build it with reportlab in `~/.venvs/pdf`. Register a font that has Korean glyphs for the solutions, and use a monospaced font for ASCII diagrams so their columns line up.
+   - Leave answer space after every question so the user can solve it on the page. This space is blank or ruled; it never contains hints or answers.
+   - Size each space from the written solution, not from the question type. Count the lines the solution needs for that question or sub-part (its calculation steps, diagram rows, and answer), and leave about that many ruled lines plus one or two. Do not round up to half or full pages; most short answers need only two to four lines. Give each sub-part, such as (a) or (b), its own space.
+   - Keep a question and its answer space on the same page. Start a new page before a question that does not fit.
+   - Start the Solutions section on a new page so the user does not see the answers while solving.
+3. **Check the PDF.** Render every page with pypdfium2 or PyMuPDF and look at it: no missing Korean glyphs (empty boxes), no cut-off questions or diagrams, no answer text in the Questions section, and Solutions starting on a new page. Fix the draft or the build script and rebuild until it is clean.
+4. **Delete the Markdown draft** and any build script once the PDF passes the check. Only the PDF stays.
+
+- If the user later asks to change the paper, edit or rebuild from your current draft if it still exists in this session; otherwise regenerate the affected questions and rebuild the whole PDF.
 - In chat, briefly summarize what the paper covers: which reported types it includes, and what you added and why. Do not paste the whole paper into chat. Commit only when the user asks.
