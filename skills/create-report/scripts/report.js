@@ -86,17 +86,19 @@ function table(header, rows, widths, caption) {
 }
 
 // Cover: course name and assignment centered at 48pt bold, ID/name/course right-aligned at 11pt at the bottom.
+// Every cover paragraph, blank lines included, uses the body line spacing (LINE), never a tighter one.
+// With that spacing Word fits at most 18 blank lines in total on the cover (measured: top 10 + bottom 8 fits,
+// 19 spills the last line onto page 2), so the default of 8 + 8 leaves two lines of slack.
 // No page break here: build() puts the cover in its own section, so the body starts on a new page.
-// (A PageBreak inside an empty paragraph leaves that paragraph's mark as a blank first line on page 2.)
-function cover({ course, title, studentId, name, courseLine }) {
-  const blank = (n) => Array.from({ length: n }, () => new Paragraph({ children: [] }));
+function cover({ course, title, studentId, name, courseLine, top = 8, bottom = 8 }) {
+  const blank = (n) => Array.from({ length: n }, () => new Paragraph({ spacing: LINE, children: [] }));
   return [
-    ...blank(12),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 400 }, children: [new TextRun({ text: course, bold: true, size: 96 })] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: title, bold: true, size: 96 })] }),
-    ...blank(14),
+    ...blank(top),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { ...LINE, after: 400 }, children: [new TextRun({ text: course, bold: true, size: 96 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: LINE, children: [new TextRun({ text: title, bold: true, size: 96 })] }),
+    ...blank(bottom),
     ...[`학번: ${studentId}`, `이름: ${name}`, `과목: ${courseLine}`].map((t) =>
-      new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 80 }, children: [new TextRun({ text: t, size: 22 })] })),
+      new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { ...LINE, after: 80 }, children: [new TextRun({ text: t, size: 22 })] })),
   ];
 }
 
