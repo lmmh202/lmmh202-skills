@@ -6,7 +6,7 @@
 const fs = require("fs");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell,
-  AlignmentType, WidthType, BorderStyle, ShadingType, PageBreak,
+  AlignmentType, WidthType, BorderStyle, ShadingType,
 } = require("docx");
 
 const FONT = "Malgun Gothic";
@@ -86,6 +86,8 @@ function table(header, rows, widths, caption) {
 }
 
 // Cover: course name and assignment centered at 48pt bold, ID/name/course right-aligned at 11pt at the bottom.
+// No page break here: build() puts the cover in its own section, so the body starts on a new page.
+// (A PageBreak inside an empty paragraph leaves that paragraph's mark as a blank first line on page 2.)
 function cover({ course, title, studentId, name, courseLine }) {
   const blank = (n) => Array.from({ length: n }, () => new Paragraph({ children: [] }));
   return [
@@ -95,17 +97,19 @@ function cover({ course, title, studentId, name, courseLine }) {
     ...blank(14),
     ...[`학번: ${studentId}`, `이름: ${name}`, `과목: ${courseLine}`].map((t) =>
       new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { after: 80 }, children: [new TextRun({ text: t, size: 22 })] })),
-    new Paragraph({ children: [new PageBreak()] }),
   ];
 }
+
+const PAGE = { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } };
 
 function build({ out, cover: c, body }) {
   const doc = new Document({
     styles: { default: { document: { run: { font: FONT, size: BODY } } } },
-    sections: [{
-      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } },
-      children: [...(c ? cover(c) : []), ...body.flat()],
-    }],
+    // Cover and body are separate sections (next-page break), never joined by a PageBreak paragraph.
+    sections: [
+      ...(c ? [{ properties: PAGE, children: cover(c) }] : []),
+      { properties: PAGE, children: body.flat() },
+    ],
   });
   return Packer.toBuffer(doc).then((buf) => { fs.writeFileSync(out, buf); console.log("wrote", out); });
 }

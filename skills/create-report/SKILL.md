@@ -64,6 +64,7 @@ Workflow:
 1. Install `docx` once in a scratch folder: `npm init -y && npm install docx`, then run scripts with `NODE_PATH=<that folder>/node_modules`.
 2. Write a content script in the scratch folder that `require`s `scripts/report.js` and calls `build({ out, cover, body })`. Name the output after the course's file naming (for example `2021202071_AI_project2.docx`) and put it next to the assignment files.
 3. Run it, then remove ZIP folder entries: `zip -d out.docx '*/'`.
+4. Do not start a new page with a `PageBreak` in its own paragraph, and do not add a blank paragraph at the start of the body. Word draws the mark of the paragraph holding the break as an empty first line on the next page, so the body starts one line low. `build()` already puts the cover in its own section; for any other forced new page, use a new section or `pageBreakBefore: true` on the first paragraph of that page. After building, check that the first paragraph of the body has text: `unzip -p out.docx word/document.xml` should show no `<w:br w:type="page"/>` and no empty `<w:p>` right after the cover's `<w:sectPr>`.
 
 ## Page limit and check
 
