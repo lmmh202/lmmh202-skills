@@ -109,10 +109,30 @@ The user likes before/after screenshots in a table. Include one whenever the cha
   - Fix or change: `| 화면 | 이전 | 이후 |`
   - New feature with no "before": `| 화면 | iPhone | iPad |` or `| 화면 | 라이트 | 다크 |`
 - Put the environment on one line above the table, e.g. "iPad mini (5th generation) 시뮬레이터, iPadOS 26.5, 가로 창 모드".
-- Images cannot be uploaded through `gh`. Put a labelled placeholder in each cell, e.g. `<!-- 이후: 피드 -->`, and tell the user to drag each image into its cell on GitHub after the PR is created.
-- Give images a consistent width so the table stays readable: `<img width="300" ...>` for phone screenshots and around `450` for iPad. When the user pastes GitHub image URLs, insert them with that width.
+- Give images a consistent width so the table stays readable: `<img width="300" ...>` for phone screenshots and around `450` for iPad and desktop.
 - Videos do not play inside table cells. Put video links on their own lines below the table.
-- Screenshots must not show personal data (name, student ID, grades, timetable). Remind the user to mask it before uploading.
+- Screenshots must not show personal data (name, student ID, grades, timetable). Check each image before uploading, and remind the user to mask anything you took from their own account.
+
+### Taking the screenshots yourself
+
+When you can render the screen, take the screenshots yourself instead of leaving the cells for the user.
+
+- Web: run the dev server and capture with Playwright, at a phone width (e.g. 390 wide, `deviceScaleFactor: 2`) and a desktop width (e.g. 1280×720). Hide dev-only overlays such as the Next.js indicator (`nextjs-portal{display:none}`).
+- For "이전", capture the base branch: temporarily restore the changed files from the base (`git show <base>:<path> > <path>`), capture, then restore them with `git checkout -- <path>` and confirm `git status` is clean.
+- Look at every image before uploading.
+- Save them in the scratchpad, never in the repository.
+- When the screen needs a real device, a signed-in account, or data you cannot reproduce, leave a labelled placeholder in that cell (e.g. `<!-- 이후: 피드 -->`) and tell the user.
+
+### Uploading with `gh --attach`
+
+`gh` 2.105 and later uploads images as GitHub attachments (`https://github.com/user-attachments/assets/...`), scoped to the repository's visibility. Check `gh pr edit --help | grep -- --attach` first. On an older `gh`, use placeholders and ask the user to drag the images in.
+
+1. `--attach` only rewrites Markdown references (`![alt](./x.png)`), not `src` in an `<img>` tag. Every attachment is also appended to the end of the body. So, after creating the PR:
+   1. Run `gh pr edit <n> -R <repo> --attach ./shots/before-mobile.png --attach ...` with no body flag. This uploads the images and appends them.
+   2. Read the uploaded URLs back with `gh pr view <n> -R <repo> --json body --jq .body | grep -o 'https://github.com/user-attachments/assets/[^)]*'`. They come back in `--attach` order.
+   3. Put each URL in its cell's `<img width=... src="...">`. Update with `gh pr edit <n> -R <repo> --body-file <file>`; that replaces the body, so the appended copies go away.
+   4. Read the body back. Confirm every cell has its URL and that no appended images remain at the end.
+2. Do not commit images to the repository or to a separate branch to host them.
 
 ## 5. Links
 
@@ -139,5 +159,6 @@ Always use full links so they work from any repository.
 4. After approval, push and create:
    - Push to the remote of the repository the PR targets (`upstream` for a fork): `git push -u upstream <branch>`. Fall back to the fork (`--head <fork-owner>:<branch>`) only if that push is rejected for permissions, and tell the user.
    - `gh pr create -R <owner>/<repo> --base <base> --head <branch> --title "<title>" --body-file <file>`
-5. Read the PR back with `gh pr view <n> -R <repo> --json body` and confirm it matches the approved draft with no attribution lines.
-6. Report the PR URL and list the screenshot placeholders the user still needs to fill.
+5. Upload the screenshots with `--attach` and put them into the table (section 4).
+6. Read the PR back with `gh pr view <n> -R <repo> --json body` and confirm it matches the approved draft with no attribution lines.
+7. Report the PR URL. List any screenshot placeholders the user still needs to fill.
