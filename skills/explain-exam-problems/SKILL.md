@@ -1,9 +1,9 @@
 ---
-name: solve-exam-problems
+name: explain-exam-problems
 description: Solve and explain exam or practice problems (예상문제, 족보, quizzes, problem sets) in Korean, sub-question by sub-question - the original English text, its Korean translation, then a step-by-step solution where every formula is written first with its exact source (slide, Example, paper equation) before any numbers. Use when the user asks for a 풀이 or solution of a question (e.g. "Q3 풀이 ㄱㄱ", "Easy Part 풀이해줘", "이 문제 풀어줘", "(b)도 풀이해봐"). Not for coding-test problems (use explain-coding-test) or for writing new questions (use create-mock-exams).
 ---
 
-# Solve Exam Problems
+# Explain Exam Problems
 
 Explain how to solve each requested problem so the user can reproduce the solution, with full working, on a closed-book exam with no calculator. Answers are short answers with the work shown, not essays.
 
@@ -54,6 +54,16 @@ Write in Korean. Keep technical terms in English where the lecture uses them (sy
 - Reproduce figures and blank diagrams from the question as ASCII in a code block so the original is visible.
 - When the user asks for several questions at once (a whole part), repeat this layout for each question and end with one summary table for the part.
 
+## Math rendering
+
+The chat view renders LaTeX (`$…$`, `$$…$$`) in normal text, but **not inside markdown table cells**. There the source shows raw, `_` pairs turn into italics (`\sum_{s'}P_{ss'}` shows as `sum{s'}P{ss'}`), and every `|` (as in `π(a|s)`, or `\|`) splits the cell into a new column.
+
+- Never put LaTeX in a table cell. Write formulas in a cell as plain Unicode: `v_π(s) = Σ_a π(a∣s)·q_π(s,a)`, `γ`, `Σ`, `²`, `≈`.
+- Never put a plain `|` in a cell, not even escaped as `\|`. Use the Unicode divides sign `∣` (U+2223) for conditional bars: `π(a∣s)`, `E[G_t ∣ S_t = s]`.
+- If an answer is a long formula, or there are several, write them under the table instead of in it. `답 정리` can then use short labels like "식 ①, ② (아래)".
+- Inline `$…$` is only for short formulas (one sum or one subscript group, like `$v_\pi(s')$`). A long inline formula, especially one with `\left( … \right)` or several `_{…}` groups, can fail to render and falls back to raw source with `_` turned into italics. Write any longer formula as display math: `$$…$$` alone on its own line, with a blank line before and after, never inside a bullet or table. Use plain `(` `)` instead of `\left(` `\right)`.
+- Before sending, check every table row for `$`, `\`, and `|` inside a cell, and every inline `$…$` for length.
+
 ## Solving rules
 
 **Formula first, with its source.** At every step that uses a formula:
@@ -84,7 +94,7 @@ Never start a step with bare numbers such as `20 × 10^(−0.7)` without the for
 **Exam aids, where useful:**
 - `> 함정:` a likely mistake for this step, such as using 0.75 instead of 0.25, putting SNR_dB into Shannon, or forgetting the PHY header.
 - 채점 포인트: what the grader will look for.
-- A full-mark answer sentence for concept or short-answer parts.
+- A full-mark answer (`만점 답안`) after each sub-question's solution, written in Korean (한글) even when the question is in English. Answer every part the question asks for, not just the final value: for "what is printed, and explain why", give both the output and the explanation.
 
 ## Follow-up questions
 
