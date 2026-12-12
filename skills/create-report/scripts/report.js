@@ -85,20 +85,31 @@ function table(header, rows, widths, caption) {
   return out;
 }
 
-// Cover: course name and assignment centered at 48pt bold, ID/name/course right-aligned at 11pt at the bottom.
-// Every cover paragraph, blank lines included, uses the body line spacing (LINE), never a tighter one.
-// With that spacing Word fits at most 18 blank lines in total on the cover (measured: top 10 + bottom 8 fits,
-// 19 spills the last line onto page 2), so the default of 8 + 8 leaves two lines of slack.
+// Cover, copied from Artificial_Intelligence/Project2/2021202071_AI_project2.docx:
+// blank lines, the Kwangwoon University logo (3.56in square, centered), course name 36pt bold,
+// assignment title 28pt bold, optional subtitle 16pt, blank lines, then ID/name/course right-aligned at 11.5pt.
+// The logo is required on every cover; build() fails if the file is missing.
+// Blank lines use the body line spacing (LINE), never a tighter one. The logo paragraph uses single spacing
+// so the 1.25 multiple does not stretch the picture's line. Measured in Word with a subtitle: top + bottom = 8 fits,
+// 9 spills the last line onto page 2. The default 2 + 5 leaves one line of slack; measure again before adding lines.
 // No page break here: build() puts the cover in its own section, so the body starts on a new page.
-function cover({ course, title, studentId, name, courseLine, top = 8, bottom = 8 }) {
+const LOGO = "/Users/minhyeong/Desktop/개인자료/Kwangwoon.jpg";
+const LOGO_PX = 341; // 3251200 EMU = 3.56in, the size used in Project2
+function cover({ course, title, subtitle, studentId, name, courseLine, logo = LOGO, top = 2, bottom = 5,
+  labels = ["학번", "이름", "과목"] }) {
+  if (!fs.existsSync(logo)) throw new Error(`cover logo not found: ${logo}`);
   const blank = (n) => Array.from({ length: n }, () => new Paragraph({ spacing: LINE, children: [] }));
+  const type = /\.png$/i.test(logo) ? "png" : "jpg";
   return [
     ...blank(top),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { ...LINE, after: 400 }, children: [new TextRun({ text: course, bold: true, size: 96 })] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: LINE, children: [new TextRun({ text: title, bold: true, size: 96 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { line: 240, after: 0 },
+      children: [new ImageRun({ type, data: fs.readFileSync(logo), transformation: { width: LOGO_PX, height: LOGO_PX } })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { ...LINE, after: 240 }, children: [new TextRun({ text: course, bold: true, size: 72 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { ...LINE, after: 120 }, children: [new TextRun({ text: title, bold: true, size: 56 })] }),
+    ...(subtitle ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: LINE, children: [new TextRun({ text: subtitle, size: 32 })] })] : []),
     ...blank(bottom),
-    ...[`학번: ${studentId}`, `이름: ${name}`, `과목: ${courseLine}`].map((t) =>
-      new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { ...LINE, after: 80 }, children: [new TextRun({ text: t, size: 22 })] })),
+    ...[studentId, name, courseLine].map((v, k) =>
+      new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { ...LINE, after: 80 }, children: [new TextRun({ text: `${labels[k]}: ${v}`, size: 23 })] })),
   ];
 }
 
