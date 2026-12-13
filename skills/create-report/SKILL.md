@@ -11,7 +11,7 @@ Write a report for one of the user's course assignments, using their own past re
 
 - **Assignment spec (제안서):** read all of it before writing. Note the submission rules: language, page limit, required sections, file names, and every question the report has to answer.
 - **The user's work:** code, console output, figures, screenshots, and logs. If a number the report needs is not available, run the code to get it (in the project's own venv, if it has one) or ask the user. Do not estimate it.
-- **Earlier reports, optional:** if the user gives a past report for the same course, match its cover values and whether it used figure captions. The style itself is described below. Extract PDF text with `~/.venvs/pdf/bin/python` (PyMuPDF/pypdf), because the system `python3` has no PDF packages.
+- **Earlier reports, optional:** if the user gives a past report for the same course, match its cover values. The style itself is described below. Extract PDF text with `~/.venvs/pdf/bin/python` (PyMuPDF/pypdf), because the system `python3` has no PDF packages.
 
 ## Language and wording
 
@@ -24,7 +24,7 @@ Write a report for one of the user's course assignments, using their own past re
   - **Open each part by saying what was done:** "커널 메시지 큐 시스템 콜 os_mq를 번호 336번에 등록하고, 사용자 공간 셸 mqsh로 open / send / recv / close를 시연하였다."
   - **Give the reason right after a design choice:** "잠들기 전에는 스핀락을 해제한다. 락을 든 채 잠들면 상대 recv가 큐를 비울 수 없기 때문이다."
   - **Describe the steps, then the result you saw:** "uname -r로 5.4.282-os2021202071을 확인하고, grep __x64_sys_os_mq /proc/kallsyms로 심볼이 적재되었음을 확인하였다."
-  - **Read the figure, then interpret it:** "Figure 1은 62개 인물 클래스의 균형화 전후 이미지 수를 보여준다. 균형화 전에는 인물별 이미지 수에 큰 차이가 있었다."
+  - **Read the figure, then interpret it:** "아래 그림은 62개 인물 클래스의 균형화 전후 이미지 수를 보여준다. 균형화 전에는 인물별 이미지 수에 큰 차이가 있었다."
   - **Quote exact values and output text:** "가장 높은 정확도는 whitening을 적용하고 주성분 50개와 k=1을 사용했을 때의 29.68%였다."
   - **Name what can go wrong and what it causes:** "이 이름이 테이블과 구현에서 일치하지 않으면 새 커널로 부팅되지 않는다."
   - **State limits plainly, without hedging:** "검증셋은 인물별로 약 2–3장에 해당하므로 표본 수가 적어 정확도와 손실이 흔들릴 수 있다."
@@ -52,10 +52,8 @@ Build the .docx with `scripts/report.js` (docx-js). Its helpers already follow t
 
 - **No Word heading styles.** Section and subsection titles (`1. Introduction`, `3.2 …`, `Assignment2-1`, `a. …`) are Normal paragraphs with bold runs: 12pt for sections, 11pt for subsections, 10pt for minor titles. Never use `Heading1`/`제목 1`.
 - Font: 맑은 고딕 (Malgun Gothic) throughout, body 10pt, A4, 1-inch margins, justified body text.
-- Figures: centered.
-  - Plots and result figures get a caption centered below them, `Figure N. <short English description>`. Refer to each one in the text ("Figure 2는 …").
-  - Terminal or log screenshots (as in OS assignments) get no caption. The paragraph before or after the screenshot says what it shows.
-- Tables: small centered tables for numbers that are compared (theory vs. sample, before vs. after), with a caption above (`Table N. …`).
+- Figures: centered, with **no caption** (no `Figure N.` line, no numbering), for plots, drawings and screenshots alike. The user prefers to explain figures in the body text only. The paragraph right before the figure says what it shows ("아래 그림의 왼쪽은 …"), and the text after it may interpret it. Call `fig(file, null, width)`.
+- Tables: small centered tables for numbers that are compared (theory vs. sample, before vs. after), also with **no caption**. The paragraph before the table introduces it ("아래 표는 …"). Call `table(header, rows, widths)` without a caption.
 - Equations: use real Word equations (OMML), both for centered equation lines and for symbols inside sentences. Do not type math with Unicode subscript characters (xₜ, ρₖ) in plain text. Keep equations short.
 - Use the keyboard hyphen `-` for minus signs in plain text and tables, not the Unicode minus `−`.
 

@@ -48,7 +48,7 @@ const eq = (text) => new Paragraph({
   children: [new TextRun({ text, font: "Cambria Math", size: 21 })],
 });
 
-// Image with an optional caption below it ("Figure N. ..."). widthPx: 600 ≈ 6.25in (full text width).
+// Centered image. Reports use no caption: pass null and introduce the figure in the paragraph before it. widthPx: 600 ≈ 6.25in (full text width).
 function fig(file, caption, widthPx = 600) {
   const buf = fs.readFileSync(file);
   // PNG size from the IHDR chunk
@@ -61,7 +61,7 @@ function fig(file, caption, widthPx = 600) {
   return out;
 }
 
-// Simple bordered table; widths in DXA (1440 = 1in), summing to at most 9026 on A4 with 1in margins.
+// Simple bordered table, no caption in reports (introduce it in the text); widths in DXA (1440 = 1in), summing to at most 9026 on A4 with 1in margins.
 function table(header, rows, widths, caption) {
   const b = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
   const borders = { top: b, bottom: b, left: b, right: b };
