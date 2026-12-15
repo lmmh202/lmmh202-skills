@@ -158,7 +158,8 @@ Always use full links so they work from any repository.
 3. Stop and wait for approval. A request like "PR 올려줘" starts drafting; it does not approve this draft. Revise and show again until the user approves.
 4. After approval, push and create:
    - Push to the remote of the repository the PR targets (`upstream` for a fork): `git push -u upstream <branch>`. Fall back to the fork (`--head <fork-owner>:<branch>`) only if that push is rejected for permissions, and tell the user.
-   - `gh pr create -R <owner>/<repo> --base <base> --head <branch> --title "<title>" --body-file <file>`
+   - `gh pr create -R <owner>/<repo> --base <base> --head <branch> --title "<title>" --body-file <file> --assignee @me`
+   - Always assign the user (`--assignee @me`). In a repository where the user cannot be assigned (someone else's upstream), `gh` refuses the whole command: create the PR again without `--assignee` and tell the user.
 5. Upload the screenshots with `--attach` and put them into the table (section 4).
-6. Read the PR back with `gh pr view <n> -R <repo> --json body` and confirm it matches the approved draft with no attribution lines.
+6. Read the PR back with `gh pr view <n> -R <repo> --json body,assignees` and confirm it matches the approved draft with no attribution lines, and that the user is the assignee.
 7. Report the PR URL. List any screenshot placeholders the user still needs to fill.
