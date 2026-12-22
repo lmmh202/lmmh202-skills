@@ -24,16 +24,17 @@ Turn the user's short description into a complete issue, written in Korean the w
 - Record the base commit: the commit of the default branch you read (for a fork, the upstream default branch).
 - Note the environment that matters: platform, device, OS version, app version.
 - Gather supporting sources such as official documentation, WWDC sessions, or related issues and PRs.
-- Keep a separate list of every claim you could not confirm yourself. Section 3 uses it.
+- Keep a separate list of every claim you have not confirmed yet. Section 3 uses it.
 
-## 3. Ask before writing the 미확인 section
+## 3. Verify what you can, then ask about the rest
 
-Never decide on your own what is unverified. The user often has already verified things you could not.
+Never decide on your own what is unverified, and never hand the user a check you could have run. The user often has already verified things you could not.
 
-1. Show the user your list of claims you could not confirm.
-2. Ask which ones the user has already verified, and whether there is anything else they have not verified.
-3. Write the 미확인 section with only the items the user confirms are still unverified. Fold what the user verified into the relevant section as fact, saying how it was verified if they told you.
-4. If nothing remains unverified, leave the section out.
+1. Work through the list from section 2 and do every check you can do in this session before asking: reproduce the bug, run the tests and the build, try other OS versions, iPad window modes, and screen sizes on installed simulators or in a browser, and read the paired repository's code and the official documentation. Leave an item open only when you tried and could not check it, or when it cannot be checked from here at all.
+2. What remains should be only what needs the user: a real device, a signed-in account, a paid or production service, or a judgment call such as how an animation feels. For each item, say in a few words why you cannot check it and what exactly to do and look for.
+3. Ask the user which of those they have already verified, and on which device and OS version. Skip the question when nothing remains.
+4. Write the Unverified section with only the items the user confirms are still unverified. Fold what you or the user verified into the relevant section as fact, saying how it was verified.
+5. If nothing remains unverified, leave the section out.
 
 ## 4. Draft the issue
 
@@ -57,46 +58,51 @@ A plain Korean sentence that states the symptom or the goal. Do not prefix the t
 
 ### Sections
 
-Use only the sections that have content. Headings are Korean `##` headings in this order.
+Use only the sections that have content, in the order below. The `##` headings are in English exactly as listed (`## Background`, not `## 배경`). All body text under them is written in Korean.
+
+Every issue opens with `## TL;DR`. In one to three sentences or bullets, say what is wrong or missing, who or what it affects, and what this issue asks for. A reader who stops there should know whether the issue concerns them. Leave out details that belong in later sections, and do not state an unconfirmed cause as fact.
 
 **Bug**
 
 ```
-## 문제        증상. 필요하면 배경 한두 줄. 플랫폼별 스크린샷·영상 자리
-## 재현        환경(기기, OS 버전) + 번호 매긴 단계
-## 원인        코드 위치 링크와 근거
-## 해결 방향
-## 영향 범위    다른 플랫폼, 웹, 문서, 배포 순서에 미치는 영향 (해당 시)
-## 미확인       사용자에게 확인받은 항목만 (해당 시)
-## 완료 조건    - [ ] 체크리스트
-## 참고        기준 커밋, 관련 파일, 관련 이슈·PR
+## TL;DR
+## Problem                symptom, a line or two of background if needed, screenshots or videos per platform
+## Steps to Reproduce     environment (device, OS version), then numbered steps
+## Root Cause             links to the code and the evidence
+## Proposed Solution
+## Impact                 effect on other platforms, web, docs, and deploy order, when it applies
+## Unverified             only what section 3 leaves open
+## Acceptance Criteria    - [ ] checklist
+## References             base commit, related files, related issues and PRs
 ```
 
 **Feature**
 
 ```
-## 배경과 문제   왜 필요한가
-## 제안         무엇을 어떻게. AS-IS / TO-BE, 필요하면 ASCII 배치도
-## 영향 범위     (해당 시)
-## 미확인        (해당 시)
-## 완료 조건
-## 참고
+## TL;DR
+## Background             why it is needed
+## Proposal               what and how: AS-IS / TO-BE, an ASCII layout if it helps
+## Impact                 when it applies
+## Unverified             only what section 3 leaves open
+## Acceptance Criteria
+## References
 ```
 
 **Task**
 
 ```
-## 배경
-## 할 일        - [ ] 체크리스트
-## 완료 조건
-## 참고
+## TL;DR
+## Background
+## Tasks                  - [ ] checklist
+## Acceptance Criteria
+## References
 ```
 
 ### Writing style
 
 - 합니다체. Short, factual sentences. Keep facts and proposals clearly apart.
 - Put code identifiers, file names, and values in backticks. Use a fenced code block when a few lines of code show the problem.
-- In 완료 조건, write checkable items, including tests to add and devices or platforms to verify on.
+- In Acceptance Criteria, write checkable items, including tests to add and devices or platforms to verify on.
 - Attach screenshots and videos with `gh issue create --attach` only when both checks pass: `gh issue create --help | grep -- --attach` finds the flag (gh 2.105 and later), and `gh api repos/<owner>/<repo> --jq .permissions.push` is `true`. Without write access, for example when contributing from a fork, `gh` stops with `attaching files requires write access to the repository` and creates no issue.
   - Copy each file next to the body file under a short ASCII name, since a `#` in the path is read as alt text. Put `![alt text](./file.png)` where it belongs in the body and pass the same `./file.png` to `--attach`; `gh` rewrites the reference to the uploaded asset.
   - Only `gh issue create` has `--attach` (`gh issue edit` and `gh issue comment` do not, as of 2.105.0), so attach everything when creating the issue.

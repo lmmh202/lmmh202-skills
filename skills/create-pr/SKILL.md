@@ -25,18 +25,21 @@ Write only what you have seen in this session. A wrong test count or an invented
 - **Automated tests:** the commands run and their results (count, simulator, OS, Xcode version) for the current head. If the results are for an older commit, re-run the tests or say exactly which commit they cover.
 - **Repository rules:** read `AGENTS.md`, `CONTRIBUTING.md`, and any PR template, and include every item they require (for kw-klas-plus: base commit, compatible WebView commit or PR, test commands and results, manual checks, unverified scope, rollback).
 
-## 2. Ask about manual verification
+## 2. Verify what you can, then ask about the rest
 
-Never decide on your own that something was not verified. The user usually checks on real devices themselves.
+Never decide on your own that something was not verified, and never hand the user a check you could have run. The user usually checks on real devices themselves.
 
-1. List what you verified yourself (e.g. tests on a simulator).
-2. List what you could not verify: real devices, specific OS versions, iPad window modes, other platforms, the paired web change.
-3. Ask the user which of those they have already checked, and on which device and OS version.
-4. Write what the user checked as fact, with the device and OS (e.g. "iPhone 16, iOS 27 실기기에서 확인했습니다"). Mark as unverified only what the user confirms is still unverified.
+1. List everything this change needs verified, including the items under Unverified (미확인 in older issues) in the linked issue.
+2. Do every check you can do in this session before asking: run the tests and the build, try other OS versions, iPad window modes, and screen sizes on installed simulators or in a browser, read the paired repository's code, and reproduce the bug on the base commit. Leave an item open only when you tried and could not check it, or when it cannot be checked from here at all.
+3. What remains should be only what needs the user: a real device, a signed-in account, a paid or production service, or a judgment call such as how an animation feels. For each item, say in a few words why you cannot check it and what exactly to do and look for.
+4. Ask the user which of those they have already checked, and on which device and OS version. Skip the question when nothing remains.
+5. Write what the user checked as fact, with the device and OS (e.g. "iPhone 16, iOS 27 실기기에서 확인했습니다"). Mark as unverified only what the user confirms is still unverified.
 
 Never write a sentence like "실기기는 아직 확인하지 않았습니다" without this step.
 
 ## 3. Choose the body structure
+
+Section headings are in English exactly as listed below (`## Background`, not `## 배경`). So are `### Automated Tests`, `### Manual Verification`, and the `Unverified:` label. All body text under them is written in Korean, and so are the `###` subsections of Changes that name a unit of change.
 
 ### Title
 
@@ -50,6 +53,10 @@ Use the commit-style title the repository already uses: `<type>(<scope>): <summa
 - For an issue or PR in another repository, use `<owner>/<repo>#<n>`. A bare `#n` points to the PR's own repository.
 - Omit the line when neither applies. Otherwise follow it with a blank line.
 
+### TL;DR
+
+Every body opens with `## TL;DR`, right after the first line above. In one to three sentences or bullets, say what was wrong or missing, what this PR does about it, and what changes for the user. A reader who stops there should know what they are merging. Leave out details that belong in later sections, and claim nothing the rest of the body does not back up.
+
 ### With a linked issue
 
 The issue already holds the background, the cause as first understood, and the options considered. Do not repeat them.
@@ -57,49 +64,49 @@ The issue already holds the background, the cause as first understood, and the o
 ```
 Closes #N (Stacked #M)
 
-무엇을 어떻게 고쳤는지 한두 문장
-
-## 변경 사항
-## 원인                  이슈와 달라졌거나 구현 중 새로 밝혀진 것만
-## 채택하지 않은 방법      구현 중 시도했다가 버린 것만
-## 영향 범위
-## 스크린샷
-## 검증
-## 롤백                  (해당 시)
+## TL;DR
+## Changes
+## Root Cause                 only what differs from the issue or came up during the work
+## Alternatives Considered    only what was tried and dropped during the work
+## Impact
+## Screenshots                when the change is visible
+## Verification
+## Rollback                   when it applies
 ```
 
-- Leave out 원인 and 채택하지 않은 방법 when they add nothing to the issue.
-- When the issue listed 미확인 items that this work has since checked, report the results under 검증.
+- Leave out Root Cause and Alternatives Considered when they add nothing to the issue.
+- When the issue listed Unverified items that this work has since checked, report the results under Verification.
 
 ### Without a linked issue
 
 The PR is the only record, so include the full context.
 
 ```
-## 배경
-## 원인                  fix만
-## 변경 사항
-## 채택하지 않은 방법      (해당 시)
-## 영향 범위
-## 스크린샷
-## 검증
-## 롤백                  (해당 시)
+## TL;DR
+## Background
+## Root Cause                 fixes only
+## Changes
+## Alternatives Considered    when it applies
+## Impact
+## Screenshots                when the change is visible
+## Verification
+## Rollback                   when it applies
 ```
 
 ### Small PRs
 
-A PR with one topic that reads as problem → cause → change → verification may be written as one to three paragraphs without headings. Keep the screenshot table even then, after the text.
+A PR with one topic that reads as problem → cause → change → verification may be written as one to three paragraphs without headings. Start it with a one-sentence `**TL;DR:**` line in place of the `## TL;DR` section. Keep the screenshot table even then, after the text.
 
 ### Sections
 
-- **원인:** describe how the bug happens as numbered steps, each with a code permalink.
-- **변경 사항:** for a large PR, split into `###` subsections by unit of change. State values, conditions, and why a public API was not available when that shaped the change.
-- **영향 범위:** what changes on which platforms and OS versions, and what does not. End with one line on contracts, e.g. "저장 키·브리지·WebView 계약 변경은 없습니다." Say whether a paired repository (e.g. the WebView repository) needs a change and whether deploy order matters.
-- **검증:**
-  - `### 자동 테스트`: the exact command in a code block, the result with the commit it ran on (e.g. "기준 커밋 링크에서 239개 통과, Xcode 27.1"), and each added test with what it checks. Note when a test fails on the code before the fix.
-  - `### 수동 검증`: the environment, then each behavior that was confirmed, from section 2.
-  - `미확인:` bullet, only for items the user confirmed are unverified.
-- **롤백:** how to revert, and whether a paired repository must be reverted too.
+- **Root Cause:** describe how the bug happens as numbered steps, each with a code permalink.
+- **Changes:** for a large PR, split into `###` subsections by unit of change. State values, conditions, and why a public API was not available when that shaped the change.
+- **Impact:** what changes on which platforms and OS versions, and what does not. End with one line on contracts, e.g. "저장 키·브리지·WebView 계약 변경은 없습니다." Say whether a paired repository (e.g. the WebView repository) needs a change and whether deploy order matters.
+- **Verification:**
+  - `### Automated Tests`: the exact command in a code block, the result with the commit it ran on (e.g. "기준 커밋 링크에서 239개 통과, Xcode 27.1"), and each added test with what it checks. Note when a test fails on the code before the fix.
+  - `### Manual Verification`: the environment, then each behavior that was confirmed, from section 2.
+  - `Unverified:` bullet, only for items that need the user (section 2) and that the user confirmed are still unverified. Leave the bullet out when there are none.
+- **Rollback:** how to revert, and whether a paired repository must be reverted too.
 
 ## 4. Screenshot table
 
