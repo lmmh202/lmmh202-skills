@@ -17,7 +17,6 @@ Turn the user's short description into a complete issue, written in Korean the w
 - Use the git repository of the current working directory unless the user names another one.
 - If that repository is a fork with issues disabled, file the issue in its parent: check with `gh api repos/<owner>/<repo> --jq '.fork, .has_issues, .parent.full_name'`.
 - If it is still unclear, ask the user which repository to use.
-- Note whether the user owns the target repository. Issues in someone else's repository get the courtesy line described in section 4.
 
 ## 2. Investigate before writing
 
@@ -47,6 +46,8 @@ Never decide on your own what is unverified. The user often has already verified
 | Task | Refactoring, chore, docs, test, CI | e.g. `chore`, `docs`, `test`, `ci` |
 
 Run `gh label list -R <repo>` and use only labels that exist. Add platform labels (e.g. `iOS`, `Android`, `Web`) when they exist and apply.
+
+Setting labels needs triage or write access. Without it, GitHub drops `--label` on create without an error, and `gh issue edit --add-label` fails. Check `gh api repos/<owner>/<repo> --jq '.permissions.triage or .permissions.push'`. If it is `false`, still choose the labels, but tell the user before posting that a maintainer has to add them.
 
 ### Title
 
@@ -96,8 +97,11 @@ Use only the sections that have content. Headings are Korean `##` headings in th
 - 합니다체. Short, factual sentences. Keep facts and proposals clearly apart.
 - Put code identifiers, file names, and values in backticks. Use a fenced code block when a few lines of code show the problem.
 - In 완료 조건, write checkable items, including tests to add and devices or platforms to verify on.
-- Screenshots and videos cannot be uploaded through `gh`. Leave a placeholder such as `<!-- iOS 스크린샷 -->` where they belong and tell the user to attach them on GitHub after posting.
-- When the target repository is not the user's, put this line at the top of 해결 방향 or 제안: `> 더 좋은 방법이 있다면 제안주셔도 좋습니다!`
+- Attach screenshots and videos with `gh issue create --attach` only when both checks pass: `gh issue create --help | grep -- --attach` finds the flag (gh 2.105 and later), and `gh api repos/<owner>/<repo> --jq .permissions.push` is `true`. Without write access, for example when contributing from a fork, `gh` stops with `attaching files requires write access to the repository` and creates no issue.
+  - Copy each file next to the body file under a short ASCII name, since a `#` in the path is read as alt text. Put `![alt text](./file.png)` where it belongs in the body and pass the same `./file.png` to `--attach`; `gh` rewrites the reference to the uploaded asset.
+  - Only `gh issue create` has `--attach` (`gh issue edit` and `gh issue comment` do not, as of 2.105.0), so attach everything when creating the issue.
+  - In a public repository the attachment is public. Check it for personal data (name, student ID, grades, timetable) before attaching.
+  - Otherwise, leave a placeholder such as `<!-- iOS 스크린샷 -->` where it belongs and tell the user to attach it on GitHub after posting.
 
 ### Links
 
@@ -112,6 +116,6 @@ Always write references as full links so they work from any repository.
 
 1. Show the user the title, labels, target repository, and the full body.
 2. Revise until the user approves.
-3. Post with the body in a file so formatting survives:
-   `gh issue create -R <repo> --title "<title>" --label "<a>,<b>" --body-file <file>`
-4. Report the issue URL, and remind the user to attach any screenshots or videos left as placeholders.
+3. Post with the body in a file so formatting survives. Run it from the body file's directory so the body's image references and the `--attach` paths match:
+   `gh issue create -R <repo> --title "<title>" --label "<a>,<b>" --body-file ./<body>.md --attach ./<image>.png`
+4. Report the issue URL. Check with `gh issue view` that each attached image now points at an uploaded asset (`https://github.com/user-attachments/assets/...`), and remind the user to attach anything left as a placeholder.
