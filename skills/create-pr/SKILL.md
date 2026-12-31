@@ -95,7 +95,7 @@ The PR is the only record, so include the full context.
 
 ### Small PRs
 
-A PR with one topic that reads as problem → cause → change → verification may be written as one to three paragraphs without headings. Start it with a one-sentence `**TL;DR:**` line in place of the `## TL;DR` section. Keep the screenshot table even then, after the text.
+A PR with one topic that reads as problem → cause → change → verification may be written as one to three paragraphs without headings. In place of the `## TL;DR` section, start it with `**TL;DR**` alone on its own line, then a blank line, then the one-sentence summary as its own paragraph. Keep the screenshot table even then, after the text.
 
 ### Sections
 
